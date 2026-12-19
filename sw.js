@@ -1,7 +1,0 @@
-var C='ytv-4',F=['./','index.html','manifest.webmanifest','logo.png','icon-192.png','icon-512.png','apple-touch-icon.png'];
-self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var p=new URL(r.url).pathname;
-if(r.mode==='navigate'||/\.html$/.test(p)||p.slice(-1)==='/'){e.respondWith(new Promise(function(res){var done=false;var t=setTimeout(function(){caches.match(r,{ignoreSearch:true}).then(function(m){if(m&&!done){done=true;res(m)}})},3000);
-fetch(r).then(function(n){if(n&&n.ok){var cp=n.clone();caches.open(C).then(function(c){c.put(r,cp)})}if(!done){done=true;clearTimeout(t);res(n)}}).catch(function(){clearTimeout(t);caches.match(r,{ignoreSearch:true}).then(function(m){if(!done){done=true;res(m||caches.match('index.html'))}})})}));return}
-e.respondWith(caches.match(r,{ignoreSearch:true}).then(function(m){var n=fetch(r).then(function(res){if(res&&res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}).catch(function(){return m||caches.match('index.html')});return m||n}))});
